@@ -1,17 +1,56 @@
 import sqlite3
+import bcrypt
 
-conn = sqlite3.connect("instance/tools.db")
-cursor = conn.cursor()
+DB_PATH = "instance/tools.db"
 
-cursor.execute("""
-CREATE TABLE IF NOT EXISTS users (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
-    lastname TEXT NOT NULL,
-    email TEXT NOT NULL UNIQUE,
-    password_hash TEXT NOT NULL,
-    role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('admin', 'user'))
-    );
-""")
 
-conn.close()
+def init_db():
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        lastname TEXT NOT NULL,
+        email TEXT NOT NULL UNIQUE,
+        password_hash TEXT NOT NULL,
+        role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('admin', 'user')),
+        active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1))
+        );
+    """)
+
+    conn.commit()
+    conn.close()
+
+    add_user(
+        name="Admin",
+        lastname="Tools",
+        email="admin@tools.local",
+        password="Admin12345678",
+        role="admin",
+        active=1,
+    )
+
+
+def add_user(name, lastname, email, password, role="user", active=1):
+
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+
+    cursor.execute
+
+    password_hash = bcrypt.hashpw(
+        password.encode("utf-8"),
+        bcrypt.gensalt(),
+    ).decode("utf-8")
+
+    cursor.execute(
+        """
+        INSERT INTO users (name, lastname, email, password_hash, role, active)
+        VALUES (?, ?, ?, ?, ?, ?)
+        """,
+        (name, lastname, email, password_hash, role, active),
+    )
+    conn.commit()
+    conn.close()
