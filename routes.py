@@ -45,3 +45,10 @@ def register_routes(app):
     def logout():
         session.pop("user_id", None)
         return redirect(url_for("login"))
+
+    @app.route("/profile")
+    @login_required
+    def profile():
+        if not session.get("user_id"):
+            return redirect(url_for("login"))
+        return render_template("profile.html")
