@@ -38,7 +38,10 @@ def add_user(name, lastname, email, password, role="user", active=1):
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
 
-    cursor.execute
+    cursor.execute("SELECT 1 FROM users WHERE email =?", (email,))
+    if cursor.fetchone() is not None:
+        conn.close()
+        return
 
     password_hash = bcrypt.hashpw(
         password.encode("utf-8"),
@@ -54,3 +57,16 @@ def add_user(name, lastname, email, password, role="user", active=1):
     )
     conn.commit()
     conn.close()
+
+
+def get_user_by_email(email):
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT id, name, lastname, email, password_hash, role, active FROM users WHERE email = ?",
+        (email,),
+    )
+    user = cursor.fetchone()
+    conn.close()
+    return user
