@@ -10,8 +10,11 @@ init_db()
 
 
 @app.route("/")
-def index():
-    return render_template("index.html")
+def home():
+
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+    return render_template("home.html")
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -37,9 +40,15 @@ def login():
             session["user_id"] = user["id"]
             session["email"] = user["email"]
             session["role"] = user["role"]
-            return redirect(url_for("index"))
+            return redirect(url_for("home"))
 
     return render_template("login.html", error=error)
+
+
+@app.route("/logout")
+def logout():
+    session.pop("user_id", None)
+    return redirect(url_for("login"))
 
 
 if __name__ == "__main__":
