@@ -6,7 +6,7 @@ from db import (
     update_user_password,
     update_user_profile,
 )
-from auth import login_required
+from auth import admin_required, login_required
 
 
 def register_routes(app):
@@ -82,3 +82,9 @@ def register_routes(app):
         if not session.get("user_id"):
             return redirect(url_for("login"))
         return render_template("profile.html", user=user, message=message)
+
+    @app.route("/admin", methods=["GET", "POST"])
+    @login_required
+    @admin_required
+    def admin():
+        return render_template("admin.html")
