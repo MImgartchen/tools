@@ -1,8 +1,8 @@
 import sqlite3
 import bcrypt
-from flask import render_template, session
+import secrets
 
-from auth import login_required
+from datetime import datetime, timedelta
 
 DB_PATH = "instance/tools.db"
 
@@ -134,3 +134,28 @@ def update_user_password(user_id, password):
     )
     conn.commit()
     conn.close()
+
+
+def create_invite(email, role, apps):
+
+    token = secrets.token_urlsafe(32)
+
+    token_hash = bcrypt.hashpw(
+        token.encode("utf-8"),
+        bcrypt.gensalt(),
+    ).decode("utf-8")
+
+    expires_at = (datetime.now() + timedelta(+7)).isoformat(timespec="seconds")
+
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+    cursor.execute(
+        """
+        INSERT INTO invites (email, role, apps, token_hash, expires_at, used)
+        VALUES (?, ?, ?, ?, ?, 0)""",
+        (email, role, apps, token_hash, expires_at),
+    )
+    conn.commit()
+    conn.close()
+
+    return token
