@@ -7,5 +7,24 @@
 {% if error %}
 <p>{{ error }}</p>
 {% endif %}
+<form method="post" action="{{ url_for('admin') }}">
+    <input type="email" name="email" required>
 
+    <label><input type="radio" name="role" value="user" checked> User</label>
+    <label><input type="radio" name="role" value="admin"> Admin</label>
+
+    {% for code, label in apps.items() %}
+    <label>
+        <input type="checkbox" name="apps" value="{{ code }}">
+        {{ label }}
+    </label>
+    {% endfor %}
+
+    <button type="submit">Einladung erstellen</button>
+</form>
+
+{% if message %}<p>{{ message }}</p>{% endif %}
+{% if invite_link %}
+<p>Link: <a href="{{ invite_link }}">{{ invite_link }}</a></p>
+{% endif %}
 {% endblock %}

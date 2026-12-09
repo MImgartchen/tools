@@ -1,3 +1,6 @@
+import select
+from venv import create
+
 import bcrypt
 from flask import render_template, request, session, url_for, redirect
 from db import (
@@ -5,8 +8,10 @@ from db import (
     get_user_by_id,
     update_user_password,
     update_user_profile,
+    create_invite,
 )
 from auth import admin_required, login_required
+from apps import APPS
 
 
 def register_routes(app):
@@ -87,4 +92,23 @@ def register_routes(app):
     @login_required
     @admin_required
     def admin():
-        return render_template("admin.html")
+        message = ""
+        invite_link = None
+        if request.method == "POST":
+            email = request.form.get("email", "").strip()
+            role = request.form.get("role", "user")
+            selected = request.form.getlist("apps")
+
+            if not email or not selected:
+                message = "E-Mail und mindestens eine App sind erforderlich."
+            else:
+                token = create_invite(email, role, ",".join(selected))
+                invite_link = f"http://127.0.0.1:5000/invite/{token}"
+                message = "Einladung erstellt."
+
+        return render_template(
+            "admin.html",
+            apps=APPS,
+            message=message,
+            invite_link=invite_link,
+        )
