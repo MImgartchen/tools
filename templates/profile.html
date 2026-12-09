@@ -1,6 +1,29 @@
 {% extends "base.html" %}
-{% block title %}Tools - Start {% endblock %}
+{% block title %}Tools - Start{% endblock %}
 {% block content %}
 <h1>Profile-Site</h1>
 <p>In Bearbeitung!</p>
+
+{% if error %}
+<p>{{ error }}</p>
+{% endif %}
+
+<div>
+
+    <p><strong>E-Mail:</strong> <span>{{ user.email }}</span></p>
+    <p><strong>Vorname:</strong> <span>{{ user.name }}</span></p>
+    <p><strong>Nachname:</strong> <span>{{ user.lastname }}</span></p>
+</div>
+
+<hr>
+
+<form method="post" action="{{ url_for('profile') }}">
+
+    <label for="name">Vorname</label>
+    <input id="name" type="text" name="name" placeholder="Ihr neuer Vorname" value="{{ user.name }}">
+    <label for="lastname">Nachname</label>
+    <input id="lastname" type="text" name="lastname" placeholder="Ihr neuer Nachname" value="{{ user.lastname }}">
+
+    <button type="submit">Aktualisieren</button>
+</form>
 {% endblock %}

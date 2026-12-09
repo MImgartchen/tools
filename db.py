@@ -1,5 +1,8 @@
 import sqlite3
 import bcrypt
+from flask import render_template, session
+
+from auth import login_required
 
 DB_PATH = "instance/tools.db"
 
@@ -70,3 +73,44 @@ def get_user_by_email(email):
     user = cursor.fetchone()
     conn.close()
     return user
+
+
+def get_user_by_id(user_id):
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT id, name, lastname, email, password_hash, role, active FROM users WHERE id = ?",
+        (user_id,),
+    )
+    user = cursor.fetchone()
+    conn.close()
+    return user
+
+
+def update_user_profile(user_id, name, lastname):
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    cursor = conn.cursor()
+    cursor.execute(
+        "UPDATE users SET name = ?, lastname = ? WHERE id = ?",
+        (name, lastname, user_id),
+    )
+    conn.commit()
+    conn.close()
+
+
+def update_user_password(user_id, password):
+    password_hash = bcrypt.hashpw(
+        password.encode("utf-8"),
+        bcrypt.gensalt(),
+    ).decode("utf-8")
+
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+    cursor.execute(
+        "UPDATE users SET password_hash = ? WHERE id = ?",
+        (password_hash, user_id),
+    )
+    conn.commit()
+    conn.close()

@@ -1,6 +1,6 @@
 import bcrypt
 from flask import render_template, request, session, url_for, redirect
-from db import get_user_by_email
+from db import get_user_by_email, get_user_by_id, update_user_profile
 from auth import login_required
 
 
@@ -46,9 +46,23 @@ def register_routes(app):
         session.pop("user_id", None)
         return redirect(url_for("login"))
 
-    @app.route("/profile")
+    @app.route("/profile", methods=["GET", "POST"])
     @login_required
     def profile():
+        user_id = session["user_id"]
+        message = ""
+
+        if request.method == "POST":
+            name = request.form.get("name", "").strip()
+            lastname = request.form.get("lastname", "").strip()
+
+            if name and lastname:
+                update_user_profile(user_id, name, lastname)
+                message = "Profil wurde aktualisiert."
+            else:
+                message = "Vorname und Nachname dürfen nicht leer sein."
+
+        user = get_user_by_id(session["user_id"])
         if not session.get("user_id"):
             return redirect(url_for("login"))
-        return render_template("profile.html")
+        return render_template("profile.html", user=user, message=message)
