@@ -22,6 +22,26 @@ def init_db():
         active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1))
         );
     """)
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS invites (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        email TEXT NOT NULL,
+        role TEXT NOT NULL CHECK (role IN ('admin', 'user')),
+        apps TEXT NOT NULL,
+        token_hash TEXT NOT NULL,
+        expires_at TEXT NOT NULL,
+        used INTEGER NOT NULL DEFAULT 0 CHECK (used IN (0, 1))
+        );
+    """)
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS app_grants (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        app_name TEXT NOT NULL,
+        UNIQUE(user_id, app_name),
+        FOREIGN KEY (user_id) REFERENCES users(id)
+        );
+    """)
 
     conn.commit()
     conn.close()
