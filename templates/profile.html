@@ -20,9 +20,16 @@
 <form method="post" action="{{ url_for('profile') }}">
 
     <label for="name">Vorname</label>
-    <input id="name" type="text" name="name" placeholder="Ihr neuer Vorname" value="{{ user.name }}">
+    <input id="name" type="name" name="name" placeholder="Ihr neuer Vorname">
     <label for="lastname">Nachname</label>
-    <input id="lastname" type="text" name="lastname" placeholder="Ihr neuer Nachname" value="{{ user.lastname }}">
+    <input id="lastname" type="name" name="lastname" placeholder="Ihr neuer Nachname">
+
+    <label for="password">Neues Passwort</label>
+    <input id="password" type="password" name="password" placeholder="Mindestens 12 Zeichen">
+
+    <label for="password2">Passwort bestätigen</label>
+    <input id="password2" type="password2" name="password2" placeholder="Passwort wiederholen">
+
 
     <button type="submit">Aktualisieren</button>
 </form>
